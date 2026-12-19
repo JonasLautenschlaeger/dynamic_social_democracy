@@ -40,6 +40,23 @@ jobs:
         run: npm run dendrynexus make-html -- --pretty
       - name: Copy game.json to output
         run: cp out/game.json out/html/
+      - name: Add searchable affairs pickers
+        run: |
+          cp LICENSE out/html/
+          python3 - <<'PY'
+          from pathlib import Path
+          web = Path('out/html')
+          source = Path('macOS/Dynamic Social Democracy.app/Contents/Resources/picker.js').read_text()
+          start = source.index('  const base = ')
+          end = source.index('  if (window.dsdPicker)', start)
+          source = source[:start] + source[end:]
+          (web/'picker.js').write_text(source)
+          page = web/'index.html'
+          html = page.read_text()
+          assert '</body>' in html
+          page.write_text(html.replace('</body>', '<script src="./picker.js"></script></body>'))
+          PY
+          node --check out/html/picker.js
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -47,3 +64,36 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify live game in Chrome
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exercise both decks on GitHub Pages
+        env:
+          URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          cp macOS/native/smoke.js "$RUNNER_TEMP/"
+          cd "$RUNNER_TEMP"
+          npm install --no-audit --no-fund playwright-core@1.56.1
+          node <<'JS'
+          const { chromium } = require('playwright-core')
+          const test = require('fs').readFileSync('smoke.js','utf8')
+          ;(async () => {
+            const browser = await chromium.launch({channel:'chrome'})
+            try {
+              for (const width of [1366,390]) {
+                const page = await browser.newPage({viewport:{width,height:840}})
+                page.on('pageerror',err=>console.log(err.message))
+                await page.goto(process.env.URL,{waitUntil:'domcontentloaded'})
+                await page.waitForFunction(()=>window.dsdPicker && window.dendryUI?.dendryEngine?.state?.sceneId)
+                await page.evaluate(test)
+                await page.waitForFunction(()=>window.testStatus!=='waiting')
+                const result = await page.evaluate(()=>window.testStatus)
+                console.log(process.env.URL,width,result)
+                if (result!=='PASS nine modes') throw Error(result)
+                await page.close()
+              }
+            } finally { await browser.close() }
+          })().catch(e=>{console.error(e); process.exitCode=1})
+          JS
