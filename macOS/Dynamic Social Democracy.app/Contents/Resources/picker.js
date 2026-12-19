@@ -39,57 +39,14 @@ function startPicker() {
       --cp-chip:#eee3d1; --cp-red:#922634; --cp-blue:#21495b; --cp-gold:#ffda8f; }
     body.dark-mode { --cp-paper:#272422; --cp-ink:#fffaef; --cp-muted:#dfd3c4; --cp-line:#514c46;
       --cp-chip:#453e37; --cp-red:#9e2b3c; --cp-blue:#25566c; }
-    #cp-sheet, #cp-sheet *, #cp-status { box-sizing:border-box; text-indent:0; text-align:left }
-    #cp-sheet [hidden], #cp-status, #cp-sheet:not([open]) { display:none !important }
+    #cp-status { box-sizing:border-box; text-indent:0; text-align:left; display:none!important;
+      cursor:pointer; touch-action:manipulation; margin:0; font:inherit; appearance:none; padding:0; border:0 }
+    #cp-status svg { flex:none; display:block }
+    #content.cp-browsing > :not(#cp-actions) { display:none!important }
+    #cp-actions h1:focus { outline:none }
     #content ul.pinned-cards { flex-wrap:wrap }
     #content .cp-slot .card-caption { cursor:pointer }
     #content .cp-slot [aria-disabled="true"] { cursor:default; opacity:.6 }
-    #cp-sheet button, #cp-status { cursor:pointer; touch-action:manipulation; margin:0;
-      font:inherit; -webkit-tap-highlight-color:transparent; appearance:none; padding:0; border:0 }
-    #cp-sheet .cp-top { background:var(--cp-red); color:#fffaf1; }
-    #cp-sheet[data-deck="govt"] .cp-top { background:var(--cp-blue) }
-    #cp-sheet svg, #cp-status svg { flex:none; display:block; }
-    #cp-sheet { position:fixed; inset:auto 0 0; width:min(100%,520px); max-width:100%;
-      max-height:92vh; max-height:92dvh; border:0; margin:0 auto; padding:0; overflow:hidden;
-      border-radius:18px 18px 0 0; background:var(--cp-paper); color:var(--cp-ink);
-      box-shadow:0 -8px 48px #10100e33; display:flex; flex-direction:column; font:15px/1.35 system-ui,sans-serif; }
-    #cp-sheet::backdrop { background:#15110dda }
-    #cp-sheet .cp-top { flex:none; padding:16px 14px 15px 20px; display:flex; align-items:center;
-      justify-content:space-between; gap:8px; }
-    #cp-sheet .cp-kicker { color:var(--cp-gold); font:650 11px/1.4 system-ui,sans-serif;
-      letter-spacing:1.55px; text-transform:uppercase; }
-    #cp-sheet .cp-heading { font:600 25px/1.18 Georgia,serif; margin:5px 0 0; }
-    #cp-sheet .cp-close { width:44px; height:44px; flex:none; border-radius:50%;
-      color:inherit; background:#ffffff19; display:grid; place-items:center; }
-    #cp-sheet .cp-search { flex:none; position:relative; margin:13px 15px 12px; color:var(--cp-muted); }
-    #cp-sheet .cp-search svg { position:absolute; top:13px; left:13px; pointer-events:none; }
-    #cp-sheet input { appearance:none; width:100%; line-height:1.25; font:16px/1.25 system-ui,sans-serif;
-      padding:10px 12px 10px 40px; min-height:46px; border-radius:7px; color:var(--cp-ink);
-      background:transparent; border:1px solid var(--cp-line); }
-    #cp-sheet input::placeholder { color:var(--cp-muted); opacity:1; }
-    #cp-sheet .cp-items { overflow-y:auto; overscroll-behavior:contain; min-height:0;
-      padding:0 15px max(14px,env(safe-area-inset-bottom)); }
-    #cp-sheet .cp-row { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%;
-      min-height:57px; background:transparent; padding:13px 5px; border-top:1px solid var(--cp-line); color:var(--cp-ink); }
-    #cp-sheet .cp-row:active, #cp-sheet .cp-row:focus-visible, #cp-sheet .cp-close:active { background:var(--cp-chip); color:var(--cp-ink); }
-    #cp-sheet .cp-title { flex:1; font:500 18px/1.3 Georgia,serif; overflow-wrap:anywhere; }
-    #cp-sheet .cp-held { font:600 11px/1.3 system-ui,sans-serif; color:var(--cp-muted); padding:4px 8px; background:var(--cp-chip); border-radius:5px; }
-    #cp-sheet .cp-empty { color:var(--cp-muted); padding:22px 4px; }
-    #cp-sheet .cp-row svg { color:var(--cp-muted); }
-    #cp-sheet .cp-sub { display:block; font:13px/1.4 system-ui,sans-serif; color:var(--cp-muted); margin-top:3px; }
-    #cp-sheet .cp-tip { flex:none; margin:0 18px 10px; color:var(--cp-muted); font:13px/1.35 system-ui,sans-serif; }
-    html.cp-modal, html.cp-modal body {overflow:hidden!important}
-    @media (min-width:560px) and (min-height:520px) {
-      #cp-sheet { inset:0; margin:auto; border-radius:14px; max-height:86vh; }
-    }
-    @media (max-height:460px) {
-      #cp-sheet { max-height:100vh; max-height:100dvh; border-radius:0 }
-      #cp-sheet .cp-top { padding:5px 14px; }
-      #cp-sheet .cp-heading { font-size:20px; margin-top:0; }
-      #cp-sheet .cp-kicker { font-size:10px; }
-      #cp-sheet .cp-search { margin:6px 12px; }
-      #cp-sheet .cp-row { min-height:49px; padding:9px 5px; }
-    }
     @media (max-width:820px) {
       #mid_panel { margin:0 auto; max-width:595px; }
       #page, #tools_wrapper { position:static; }
@@ -156,7 +113,6 @@ function startPicker() {
     @media (max-width:360px) {
       #save .overlay_top button { padding:6px 8px; font-size:13px; }
       #options .overlay_top { font-size:13px; }
-      #cp-sheet .cp-heading { font-size:22px; }
     }
   `;
   document.head.append(styles);
@@ -193,20 +149,14 @@ function startPicker() {
   }
   status.onclick=()=>expand(!tools.classList.contains('cp-expanded'));
 
-  const dialog=elem('dialog'); dialog.id='cp-sheet';
-  dialog.setAttribute('aria-labelledby','cp-heading');
-  const head=elem('div','cp-top'), headingGroup=elem('div'), label=elem('div','cp-kicker');
-  const heading=elem('div','cp-heading'); heading.id='cp-heading';
-  headingGroup.append(label,heading);
-  const dismiss=button('cp-close'); dismiss.setAttribute('aria-label','Close card picker');
-  dismiss.append(icon('close',22)); head.append(headingGroup,dismiss);
-  const search=elem('div','cp-search'), input=elem('input');
-  input.type='search'; input.autocomplete='off'; input.placeholder='Find a card';
-  input.setAttribute('aria-label','Find a card'); input.enterKeyHint='done';
-  search.append(icon('find',19),input);
-  const tip=elem('div','cp-tip');
-  const list=elem('div','cp-items'); list.setAttribute('aria-live','polite');
-  dialog.append(head,search,tip,list); document.body.append(dialog);
+  const page=elem('section'); page.id='cp-actions';
+  const heading=elem('h1'); heading.tabIndex=-1;
+  const intro=elem('p');
+  const list=elem('ul','choices');
+  page.append(heading,intro,list);
+  page.addEventListener('keydown',ev=>{
+    if (ev.key==='Escape') { ev.preventDefault(); close(true); }
+  });
 
   let active=null, lastScene=null, lastEngine=null;
   function onTable(e) {
@@ -231,55 +181,51 @@ function startPicker() {
     }
     return results.sort((a,b)=>a.title.localeCompare(b.title,'en'));
   }
-  function close() {
+  function close(restore=false) {
+    const previous=active;
     active=null;
-    document.documentElement.classList.remove('cp-modal');
-    if (dialog.open) dialog.close();
-  }
-  dismiss.onclick=close;
-  dialog.addEventListener('cancel',ev=>{ev.preventDefault(); close()});
-  dialog.addEventListener('click',ev=>{
-    if (ev.target!==dialog) return;
-    const r=dialog.getBoundingClientRect();
-    if (ev.clientY<r.top || ev.clientY>r.bottom || ev.clientX<r.left || ev.clientX>r.right) close();
-  });
-  const clean=s=>s.toLocaleLowerCase('en').normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-  function showRows() {
-    if (!active) return;
-    const query=clean(input.value);
-    const matches=active.cards.filter(c=>clean(c.title).includes(query));
-    list.replaceChildren();
-    label.textContent='Click to play  ·  '+matches.length+(matches.length===1?' card':' cards');
-    for (const c of matches) {
-      const row=button('cp-row');
-      row.dataset.card=c.id;
-      const title=elem('span','cp-title',c.title);
-      if (c.sub) title.append(elem('span','cp-sub',c.sub));
-      row.append(title);
-      if (c.held) row.append(elem('span','cp-held','In hand'));
-      row.append(icon('next',16));
-      row.onclick=()=>play(c.id);
-      list.append(row);
+    content.classList.remove('cp-browsing');
+    page.remove();
+    if (restore && previous) {
+      window.scrollTo(0,previous.scroll);
+      content.querySelector('.cp-deck[data-deck="'+previous.deck.key+'"]')?.focus({preventScroll:true});
     }
-    if (!matches.length) list.append(elem('div','cp-empty',query?'No matches. Try another name.':'No cards are available this turn.'));
-    list.scrollTop=0;
   }
-  input.addEventListener('input',showRows);
-  input.addEventListener('keydown',ev=>{if(ev.key==='Enter') input.blur()});
+  function choice(title,action,subtitle='') {
+    const item=elem('li'),link=elem('a','',title);
+    link.href='#';
+    if (active.state.qualities.rubicon) link.style.color='#E0E0E0';
+    link.onclick=ev=>{
+      ev.preventDefault();
+      ev.stopPropagation();
+      action();
+    };
+    item.append(link);
+    if (subtitle) item.append(elem('div','subtitle',subtitle));
+    list.append(item);
+    return link;
+  }
+  function showRows() {
+    list.replaceChildren();
+    for (const card of active.cards) {
+      const row=choice(card.title,()=>play(card.id),card.sub);
+      row.dataset.card=card.id;
+    }
+    choice('Return to main',()=>close(true)).className='cp-return';
+  }
   function open(d) {
     const e=engine(),cards=options(e,d);
     if (!cards.length) { refresh(); return; }
-    active={e, state:e.state, scene:e.state.sceneId, deck:d, cards};
+    active={e,state:e.state,scene:e.state.sceneId,deck:d,cards,scroll:window.scrollY};
     heading.textContent=d.name;
-    dialog.dataset.deck=d.key;
-    input.value='';
-    search.hidden=cards.length<7;
-    tip.hidden=!(e.state.qualities.difficulty<=0 && e.state.currentHands[e.state.sceneId].length>=e.getCurrentScene().maxCards);
-    tip.textContent='Your hand is full. Returning a new card will leave it in the deck.';
+    intro.textContent=d.key==='party'?'What should the party focus on?':'Which matter should we bring before the cabinet?';
+    if (e.state.qualities.difficulty<=0 && e.state.currentHands[e.state.sceneId].length>=e.getCurrentScene().maxCards)
+      intro.textContent+=' Your hand is full. Returning a new card will leave it in the deck.';
     showRows();
-    document.documentElement.classList.add('cp-modal');
-    dialog.showModal();
-    dismiss.focus({preventScroll:true});
+    content.classList.add('cp-browsing');
+    content.append(page);
+    heading.focus({preventScroll:true});
+    window.scrollTo(0,0);
   }
   function play(id) {
     const e=engine(),which=active;
@@ -306,7 +252,8 @@ function startPicker() {
     if (!e || !e.state) return;
     const s=e.state, q=s.qualities;
     const changed=lastScene!==s.sceneId||lastEngine!==e;
-    if (active && (changed || active.state!==s || !onTable(e))) close();
+    if (active && (changed || active.state!==s || !onTable(e) || !page.isConnected)) close();
+    if (active) return;
     lastScene=s.sceneId; lastEngine=e;
     if (tools) {
       const compact=!!(q.started && q.year && q.month && !s.gameOver && !s.sceneId.startsWith('ending_slides'));
@@ -345,7 +292,6 @@ function startPicker() {
       const hint=n?n+(n===1?' card':' cards'):d.key==='govt' && q.time<6?'Opens June 1928':'No cards';
       b.title=d.name+' · '+hint;
       b.setAttribute('aria-label',b.title);
-      b.setAttribute('aria-haspopup','dialog');
       b.dataset.deck=d.key;
       b.setAttribute('aria-disabled',String(!n));
       b.append(img);
@@ -365,7 +311,7 @@ function startPicker() {
     }
   }
   window.dsdPicker={back() {
-    if (dialog.open) { close(); return true; }
+    if (active) { close(true); return true; }
     if (document.getElementById('save')?.style.display==='block') { window.dendryUI.hideSaveSlots(); return true; }
     if (document.getElementById('options')?.style.display==='block') { window.hideOptions(); return true; }
     if (tools && tools.classList.contains('cp-expanded') && status.offsetHeight) { expand(false); return true; }

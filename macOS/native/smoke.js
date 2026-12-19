@@ -23,9 +23,14 @@
       await tick()
       for (const key of ['party','govt']) {
         deck(key).click()
-        const row = document.querySelector('#cp-sheet[open] .cp-row')
+        const row = document.querySelector('#content #cp-actions ul.choices a[data-card]')
         if (!row) throw Error('empty '+key+' '+mode)
-        if (key === 'party') dsdPicker.back()
+        if (document.querySelector('dialog[open]') || document.querySelector('ul.hand')?.offsetWidth) throw Error('table still visible')
+        if (key === 'party') {
+          document.querySelector('#cp-actions .cp-return').click()
+          await tick()
+          if (!deck('govt')?.offsetWidth || document.querySelector('#cp-actions')) throw Error('return failed')
+        }
         else {
           const before = e.state.sceneId
           row.click()

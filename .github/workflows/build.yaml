@@ -121,7 +121,11 @@ jobs:
                 console.log('SPD layout',width,JSON.stringify(layout))
                 if(!layout.cabinet || layout.advisors.includes('cabinet') || !layout.advisors.length || layout.pickers!==2 || layout.cards.some(b=>b[2]<layout.hand[2])) throw Error('Advisor layout')
                 await page.click('.cp-slot a[data-deck="govt"]')
-                await page.waitForSelector('#cp-sheet[open] .cp-row')
+                await page.waitForSelector('#content #cp-actions ul.choices a[data-card]')
+                await page.click('#cp-actions .cp-return')
+                await page.click('.cp-slot a[data-deck="party"]')
+                await page.click('#cp-actions ul.choices a[data-card]')
+                await page.waitForSelector('#cp-actions',{state:'detached'})
                 await page.close()
               }
             } finally { await browser.close() }

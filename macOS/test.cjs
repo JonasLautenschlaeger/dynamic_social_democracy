@@ -3,7 +3,7 @@ const nodes={}
 function element(tag){
  const el={style:{},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},
  querySelector(){return null},querySelectorAll(){return []},insertBefore(child){this.children.push(child)},
- setAttribute(k,v){this[k]=v},addEventListener(k,f){this['on'+k]=f},focus(){},before(){},
+ setAttribute(k,v){this[k]=v},addEventListener(k,f){this['on'+k]=f},focus(){},before(){},remove(){},
  append(...c){this.children.push(...c)},replaceChildren(){this.children=[]},
  showModal(){this.open=true},close(){this.open=false},set id(x){nodes[x]=this},
  set innerHTML(x){this.content={textContent:x}}}
@@ -27,7 +27,7 @@ require('./Dynamic Social Democracy.app/Contents/Resources/picker.js')
 const buttons=()=>nodes['cp-pair'].children.map(slot=>slot.children[0])
 assert.equal(buttons()[1]['aria-disabled']==='true',true)
 e.state.qualities.time=6
-const rows=()=>nodes['cp-sheet'].children[3].children
+const rows=()=>nodes['cp-actions'].children[2].children.slice(0,-1).map(li=>li.children[0])
 for(const scene of ['main','main.main_easy']) for(const difficulty of [-1,0,1,2,3,4,5]) for(const i of [0,1]){
  e.state.sceneId=scene;e.state.qualities.difficulty=difficulty;e.played=null
  refresh()
