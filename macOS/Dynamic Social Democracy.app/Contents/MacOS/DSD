@@ -1,3 +1,28 @@
 #!/bin/sh
+umask 077
+log="$HOME/Library/Logs/DSD-launch.log"
+mkdir -p "$HOME/Library/Logs"
+if [ "${DSD_TERMINAL:-0}" != 1 ]; then
+    exec >"$log" 2>&1
+fi
+date
 cd "$(dirname "$0")/../Resources" || exit 1
+if /usr/bin/xcode-select -p >/dev/null 2>&1 && /usr/bin/xcrun --find swiftc >/dev/null 2>&1; then
+    echo "Preparing native Swift window"
+    cache="$HOME/Library/Caches/de.lautenschlaeger.dsd.picker"
+    mkdir -p "$cache"
+    bin="$cache/DSD-1.1.1"
+    if [ ! -x "$bin" ] || [ Game.swift -nt "$bin" ]; then
+        tmp=$(mktemp -d "$cache/build.XXXXXXXX") || exit 1
+        if /usr/bin/xcrun swiftc Game.swift -o "$tmp/DSD"; then
+            mv -f "$tmp/DSD" "$bin"
+        fi
+        rmdir "$tmp"
+    fi
+    if [ -x "$bin" ]; then
+        echo "Opening native window"
+        exec "$bin" "$PWD/picker.js"
+    fi
+fi
+echo "Opening JavaScript for Automation WebKit window"
 exec /usr/bin/osascript -l JavaScript "$PWD/main.js" "$PWD/picker.js"

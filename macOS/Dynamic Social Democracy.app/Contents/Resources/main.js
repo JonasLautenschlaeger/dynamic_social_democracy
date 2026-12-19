@@ -1,24 +1,24 @@
 ObjC.import('Cocoa')
 ObjC.import('WebKit')
-function run(args) {
+function launch(args) {
+  console.log("Initializing AppKit")
   const app = $.NSApplication.sharedApplication
   app.setActivationPolicy(0)
   const menu = $.NSMenu.alloc.init
-  const root = menu.addItemWithTitleActionKeyEquivalent('Game', null, '')
+  const root = $.NSMenuItem.alloc.init
+  menu.addItem(root)
   const game = $.NSMenu.alloc.initWithTitle('Game')
   root.submenu = game
   game.addItemWithTitleActionKeyEquivalent('Reload Game', 'reload:', 'r')
   game.addItemWithTitleActionKeyEquivalent('Quit Dynamic Social Democracy', 'terminate:', 'q')
-  const edit = $.NSMenu.alloc.initWithTitle('Edit')
-  menu.addItemWithTitleActionKeyEquivalent('Edit', null, '').submenu = edit
-  for (const [name,key] of [['Cut','x'],['Copy','c'],['Paste','v'],['Select All','a']])
-    edit.addItemWithTitleActionKeyEquivalent(name,name==='Select All'?'selectAll:':name.toLowerCase()+':',key)
   app.mainMenu = menu
+  console.log("Creating window")
   const frame = $.NSScreen.mainScreen.visibleFrame
   const rect = $.NSMakeRect(0,0,Math.min(1320,frame.size.width),Math.min(900,frame.size.height-40))
   const win = $.NSWindow.alloc.initWithContentRectStyleMaskBackingDefer(rect,15,2,false)
   win.releasedWhenClosed = false
   win.title = 'Dynamic Social Democracy'
+  console.log("Initializing WebKit")
   const config = $.WKWebViewConfiguration.alloc.init
   const source = $.NSString.stringWithContentsOfFileEncodingError(args[0],4,null)
   config.userContentController.addUserScript($.WKUserScript.alloc.initWithSourceInjectionTimeForMainFrameOnly(source,1,true))
@@ -37,6 +37,16 @@ function run(args) {
   })
   const delegate = $.DSDWindowDelegate.alloc.init
   win.delegate = delegate
+  console.log("Entering event loop")
   app.run
   win.delegate = null
+}
+function run(args) {
+  try { launch(args) } catch (error) {
+    console.log(String(error) + ' at line ' + error.line)
+    const alert = $.NSAlert.alloc.init
+    alert.messageText = 'Dynamic Social Democracy could not start'
+    alert.informativeText = String(error) + ' at line ' + error.line
+    alert.runModal
+  }
 }
