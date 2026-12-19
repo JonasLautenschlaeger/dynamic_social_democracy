@@ -1,0 +1,32 @@
+name: Build Mac game
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'JonasLautenschlaeger/dynamic_social_democracy'
+    runs-on: macos-15
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: bash macOS/native/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac-game
+          path: DSD-Mac.zip
+          if-no-files-found: error
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: mac-game
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "mac-2.0.$GITHUB_RUN_NUMBER" DSD-Mac.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Dynamic Social Democracy for Mac 2.0.$GITHUB_RUN_NUMBER" --notes "Universal macOS app with both card pickers. Extract and open the app. Ad-hoc signed, without Apple notarization."
