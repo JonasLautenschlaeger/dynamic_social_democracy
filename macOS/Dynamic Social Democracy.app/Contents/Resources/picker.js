@@ -39,25 +39,20 @@ function startPicker() {
       --cp-chip:#eee3d1; --cp-red:#922634; --cp-blue:#21495b; --cp-gold:#ffda8f; }
     body.dark-mode { --cp-paper:#272422; --cp-ink:#fffaef; --cp-muted:#dfd3c4; --cp-line:#514c46;
       --cp-chip:#453e37; --cp-red:#9e2b3c; --cp-blue:#25566c; }
-    #cp-pair, #cp-pair *, #cp-sheet, #cp-sheet *, #cp-status { box-sizing:border-box; text-indent:0; text-align:left }
-    #cp-pair[hidden], #cp-sheet [hidden], #cp-status, #cp-sheet:not([open]) { display:none !important }
-    #cp-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
-      position:relative; margin:0 auto 10px; max-width:595px; color:var(--cp-ink); z-index:1; clear:both; }
-    #cp-pair button, #cp-sheet button, #cp-status { cursor:pointer; touch-action:manipulation; margin:0;
+    #cp-sheet, #cp-sheet *, #cp-status { box-sizing:border-box; text-indent:0; text-align:left }
+    #cp-sheet [hidden], #cp-status, #cp-sheet:not([open]) { display:none !important }
+    #content ul.pinned-cards { flex-wrap:wrap }
+    #content .cp-slot { vertical-align:top; cursor:pointer }
+    #content .cp-slot button.card { padding:0; cursor:pointer; position:relative; font:inherit; appearance:none }
+    #content .cp-slot button:disabled { filter:grayscale(1); opacity:.58; cursor:default }
+    #content .cp-slot button:focus-visible { outline:3px solid var(--cp-red); outline-offset:3px }
+    #content .cp-count { position:absolute; bottom:4px; right:4px; color:white; background:#28221fed;
+      font:600 11px/1.3 system-ui,sans-serif; padding:2px 6px; border-radius:8px; pointer-events:none }
+    #cp-sheet button, #cp-status { cursor:pointer; touch-action:manipulation; margin:0;
       font:inherit; -webkit-tap-highlight-color:transparent; appearance:none; padding:0; border:0 }
-    #cp-pair .cp-deck, #cp-sheet .cp-top { background:var(--cp-red); color:#fffaf1; }
-    #cp-pair .cp-deck { display:flex; flex-direction:column; justify-content:space-between; gap:9px;
-      min-height:94px; padding:12px 12px 13px; border-radius:8px; box-shadow:0 2px 3px #24130420; }
-    #cp-pair [data-deck="govt"], #cp-sheet[data-deck="govt"] .cp-top { background:var(--cp-blue) }
-    #cp-pair button:disabled { background:var(--cp-chip); color:var(--cp-muted); box-shadow:inset 0 0 0 1px var(--cp-line); cursor:default; }
-    #cp-pair button:not(:disabled):active { filter:brightness(.88) }
-    #cp-pair .cp-meta { display:flex; align-items:center; justify-content:space-between; width:100%; gap:4px;
-      color:var(--cp-gold); font:600 12px/1.25 system-ui,sans-serif; }
-    #cp-pair .cp-deck:disabled .cp-meta { color:inherit }
-    #cp-pair .cp-label { font:600 clamp(16px,4.45vw,20px)/1.16 Georgia,serif; overflow-wrap:normal; }
-    #cp-pair svg, #cp-sheet svg, #cp-status svg { flex:none; display:block; }
-    #cp-pair .cp-info { display:flex; width:100%; align-items:center; justify-content:space-between; gap:5px }
-    #cp-pair .cp-action { font:500 12px/1.3 system-ui,sans-serif; color:inherit; }
+    #cp-sheet .cp-top { background:var(--cp-red); color:#fffaf1; }
+    #cp-sheet[data-deck="govt"] .cp-top { background:var(--cp-blue) }
+    #cp-sheet svg, #cp-status svg { flex:none; display:block; }
     #cp-sheet { position:fixed; inset:auto 0 0; width:min(100%,520px); max-width:100%;
       max-height:92vh; max-height:92dvh; border:0; margin:0 auto; padding:0; overflow:hidden;
       border-radius:18px 18px 0 0; background:var(--cp-paper); color:var(--cp-ink);
@@ -165,10 +160,6 @@ function startPicker() {
     @media (max-width:360px) {
       #save .overlay_top button { padding:6px 8px; font-size:13px; }
       #options .overlay_top { font-size:13px; }
-      #cp-pair .cp-deck { padding:10px; }
-      #cp-pair .cp-label { font-size:15px; }
-      #cp-pair .cp-meta { font-size:11px; }
-      #cp-pair .cp-action { font-size:11px; }
       #cp-sheet .cp-heading { font-size:22px; }
     }
   `;
@@ -195,9 +186,6 @@ function startPicker() {
     template.innerHTML=window.dendryUI.contentToHTML.convertLine(value);
     return template.content.textContent.replace(/\s+/g,' ').trim();
   }
-  const pair=elem('section'); pair.id='cp-pair'; pair.hidden=true;
-  pair.setAttribute('aria-label','Pick a card to play');
-  content.before(pair);
   const status=button(); status.id='cp-status'; status.hidden=true;
   status.setAttribute('aria-expanded','false');
   const stamp=elem('span'),more=elem('span','cp-show','Status');
@@ -312,6 +300,12 @@ function startPicker() {
     if (!window.dendryUI.animate) window.scrollTo(0,0);
   }
   function refresh() {
+    // Avoid observing our own changes inside the game's content.
+    observer.disconnect();
+    try { renderPickers(); }
+    finally { observer.observe(content,{childList:true,subtree:true}); }
+  }
+  function renderPickers() {
     const e=engine();
     if (!e || !e.state) return;
     const s=e.state, q=s.qualities;
@@ -329,25 +323,39 @@ function startPicker() {
         stamp.textContent=month+' '+q.year+(q.rubicon?' · W'+q.week:'')+'  ·  '+q.resources+(q.resources===1?' resource':' resources');
       }
     }
-    pair.hidden=!onTable(e);
-    if (pair.hidden) return;
+    if (!onTable(e)) return;
     // The game's return action appends even with no free slot. Keep every
     // previously held card and drop just that extra entry on a full hand.
     const hand=s.currentHands[s.sceneId],limit=e.getCurrentScene().maxCards;
     if (hand.length===limit+1 && hand[limit].id===s.lastPlayedCard?.id) hand.pop();
     if (changed && !window.dendryUI.animate) window.scrollTo(0,0);
-    pair.replaceChildren();
+    // Dendry replaces the advisor list when drawing, loading or changing scenes.
+    const list=content.querySelector('ul.pinned-cards');
+    const strip=list || elem('ul','pinned-cards');
+    strip.id='cp-pair';
+    if (!list) content.append(strip);
+    for (const old of strip.querySelectorAll('.cp-slot, [card-id="cabinet"]')) {
+      (old.closest('li') || old).remove();
+    }
+    const shuffle=strip.querySelector('[card-id="shuffle_leadership_pinned"]')?.closest('li') || null;
     for (const d of decks) {
-      const n=options(e,d).length, b=button('cp-deck'), meta=elem('span','cp-meta');
-      b.dataset.deck=d.key; b.disabled=!n;
+      const n=options(e,d).length, b=button('card cp-deck');
+      const slot=elem('li','pinned-card cp-slot');
+      const img=elem('img','card-img');
+      img.alt='';
+      img.src=d.key==='party'?'img/Vorwaerts_nr_1.png':'img/muller_cabinet.jpg';
+      const hint=n?n+(n===1?' card':' cards'):d.key==='govt' && q.time<6?'Opens June 1928':'No cards';
+      b.title=d.name+' · '+hint;
+      b.setAttribute('aria-label',b.title);
       b.setAttribute('aria-haspopup','dialog');
-      const locked=d.key==='govt' && !n && q.time<6;
-      meta.append(icon(d.key,22),elem('span','',n?n+(n===1?' card':' cards'):locked?'Locked':'No cards'));
-      const info=elem('span','cp-info');
-      info.append(elem('span','cp-action',n?'Choose a card':locked?'Opens June 1928':'Unavailable'),icon(n?'next':'lock',15));
-      b.append(meta,elem('span','cp-label',d.name),info);
+      b.dataset.deck=d.key;
+      b.disabled=!n;
+      b.append(img,elem('span','cp-count',n?String(n):q.time<6 && d.key==='govt'?'Jun 1928':'0'));
       b.addEventListener('click',()=>open(d));
-      pair.append(b);
+      const caption=elem('span','card-caption',d.name);
+      caption.onclick=()=>b.click();
+      slot.append(b,caption);
+      strip.insertBefore(slot,shuffle);
     }
   }
   window.dsdPicker={back() {
@@ -359,7 +367,7 @@ function startPicker() {
     return false;
   }};
   // The host redraws #content after actions, draws, state restores and mode changes.
-  new MutationObserver(refresh).observe(content,{childList:true,subtree:true});
+  const observer=new MutationObserver(refresh);
   refresh();
 })();
 }

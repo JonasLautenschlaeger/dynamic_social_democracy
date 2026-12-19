@@ -2,6 +2,7 @@ const assert=require('node:assert/strict')
 const nodes={}
 function element(tag){
  const el={style:{},dataset:{},children:[],classList:{add(){},remove(){},toggle(){}},
+ querySelector(){return null},querySelectorAll(){return []},insertBefore(child){this.children.push(child)},
  setAttribute(){},addEventListener(k,f){this['on'+k]=f},focus(){},before(){},
  append(...c){this.children.push(...c)},replaceChildren(){this.children=[]},
  showModal(){this.open=true},close(){this.open=false},set id(x){nodes[x]=this},
@@ -14,7 +15,7 @@ global.scrollTo=()=>{}
 global.document={readyState:'complete',body:element(),head:element(),documentElement:element(),
  getElementById:x=>x==='content'?element():null,createElement:element,createElementNS:element}
 let refresh
-global.MutationObserver=class{constructor(f){refresh=f}observe(){}}
+global.MutationObserver=class{constructor(f){refresh=f}observe(){} disconnect(){}}
       window.e={state:{sceneId:'main',qualities:{difficulty:1,time:5},currentHands:{main:[],'main.main_easy':[]}},
         game:{scenes:{'main.party':{isDeck:true},'main.govt':{isDeck:true,viewIf:'gov'},a:{isCard:true},b:{isCard:true}}},
         getCurrentScene:()=>({isHand:true,maxCards:3}),getCurrentChoices:()=>[{id:'main.party'},{id:'main.govt'}],
@@ -23,7 +24,7 @@ global.MutationObserver=class{constructor(f){refresh=f}observe(){}}
         playCard:id=>e.played=id}
       window.dendryUI={dendryEngine:e,contentToHTML:{convertLine:x=>x}}
 require('./Dynamic Social Democracy.app/Contents/Resources/picker.js')
-const buttons=()=>nodes['cp-pair'].children
+const buttons=()=>nodes['cp-pair'].children.map(slot=>slot.children[0])
 assert.equal(buttons()[1].disabled,true)
 e.state.qualities.time=6
 const rows=()=>nodes['cp-sheet'].children[3].children
