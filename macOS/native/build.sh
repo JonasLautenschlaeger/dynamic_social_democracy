@@ -11,7 +11,7 @@ for arch in arm64 x86_64; do
   xcrun swiftc -swift-version 5 -target "$arch-apple-macos13.0" macOS/native/Game.swift -o "$RUNNER_TEMP/$arch"
 done
 lipo -create "$RUNNER_TEMP/arm64" "$RUNNER_TEMP/x86_64" -output "$dest/MacOS/DSD"
-lipo -verify_arch arm64 x86_64 "$dest/MacOS/DSD"
+lipo "$dest/MacOS/DSD" -verify_arch arm64 x86_64
 git config --global url.https://github.com/.insteadOf ssh://git@github.com/
 npm install --no-audit --no-fund
 npm run dendrynexus make-html -- --pretty > "$RUNNER_TEMP/build.log" || { tail -50 "$RUNNER_TEMP/build.log"; exit 1; }
