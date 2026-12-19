@@ -42,6 +42,11 @@ function startPicker() {
     #cp-status { box-sizing:border-box; text-indent:0; text-align:left; display:none!important;
       cursor:pointer; touch-action:manipulation; margin:0; font:inherit; appearance:none; padding:0; border:0 }
     #cp-status svg { flex:none; display:block }
+    #content.cp-hide-cards :is(ul.decks,ul.hand,.deck-description,.hand-description),
+    #content.cp-hide-cards hr:has(+ :is(.deck-description,.hand-description)) { display:none!important }
+    #options label.cp-display { display:flex; align-items:center; gap:10px; min-height:44px;
+      cursor:pointer; font-weight:600; text-align:left }
+    #options .cp-display input { margin:0; flex:none }
     #content.cp-browsing > :not(#cp-actions) { display:none!important }
     #cp-actions h1:focus { outline:none }
     #content ul.pinned-cards { flex-wrap:wrap }
@@ -116,6 +121,26 @@ function startPicker() {
     }
   `;
   document.head.append(styles);
+  // Hide only the rendered table areas. The hand still belongs to the engine.
+  const preference='dsd.hideDecksAndHand';
+  const displayOptions=document.getElementById('options');
+  if (displayOptions) {
+    const label=elem('label','cp-display');
+    const toggle=elem('input');
+    toggle.type='checkbox';
+    toggle.id='cp-hide-cards';
+    try { toggle.checked=localStorage.getItem(preference)==='1'; } catch {}
+    const apply=()=>content.classList.toggle('cp-hide-cards',toggle.checked);
+    apply();
+    toggle.addEventListener('change',()=>{
+      apply();
+      try { localStorage.setItem(preference,toggle.checked?'1':'0'); } catch {}
+    });
+    label.append(toggle,elem('span','','Hide decks and hand'));
+    const table=displayOptions.querySelector('table');
+    if (table) table.before(label);
+    else (displayOptions.querySelector('.overlay_top') || displayOptions).prepend(label);
+  }
   const vectors={
     party:'M4 5.5 9 4m-5 1.5-2 12 3 .6M9 5V2l11 1-.2 2M8 7h13v15H8zM11 11h7m-7 4h7m-7 3h4',
     govt:'M2 9h20L12 3 2 9Zm3 3v6m4.7-6v6m4.6-6v6m4.7-6v6M3 21h18',
