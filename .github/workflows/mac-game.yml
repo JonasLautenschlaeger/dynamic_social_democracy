@@ -1,6 +1,9 @@
 name: Build Mac game
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['macOS/native/**', '.github/workflows/mac-game.yml']
 permissions:
   contents: read
 jobs:
@@ -30,3 +33,4 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "mac-2.0.$GITHUB_RUN_NUMBER" DSD-Mac.zip --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Dynamic Social Democracy for Mac 2.0.$GITHUB_RUN_NUMBER" --notes "Universal macOS app with both card pickers. Extract and open the app. Ad-hoc signed, without Apple notarization."
+
