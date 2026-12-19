@@ -19,12 +19,12 @@ final class Game: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         NSApp.activate(ignoringOtherApps: true)
         let menu = NSMenu()
         let game = NSMenu(title: "Game")
-        menu.addItem(NSMenuItem()).submenu = game
+        menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = game
         game.addItem(withTitle: "Reload Game", action: #selector(start), keyEquivalent: "r").target = self
         game.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
         game.addItem(withTitle: "Quit Game", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = NSMenu(title: "Edit")
-        menu.addItem(NSMenuItem()).submenu = edit
+        menu.addItem(withTitle: "", action: nil, keyEquivalent: "").submenu = edit
         for (name, action, key) in [("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v"),("Select All","selectAll:","a")] {
             edit.addItem(withTitle: name, action: NSSelectorFromString(action), keyEquivalent: key)
         }

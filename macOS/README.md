@@ -1,13 +1,13 @@
-# Dynamic Social Democracy for macOS
+# Dynamic Social Democracy for Mac
 
-Download DSD-macOS.zip using GitHub’s raw download button. Unzip it with Archive Utility and open Dynamic Social Democracy.app on macOS 13 or later. This unsigned, unnotarized build may be blocked by Gatekeeper. No Node or developer tools are needed to play.
+[Download DSD-Mac.zip from the latest release](https://github.com/JonasLautenschlaeger/dynamic_social_democracy/releases/latest/download/DSD-Mac.zip). Unzip, move Dynamic Social Democracy.app to Applications and double-click. Requires macOS 13 or later on Intel or Apple Silicon. The game and both card pickers are bundled. No developer tools or Terminal are needed.
 
-This app uses the system WebKit with Swift when the developer tools are available, or JavaScript for Automation otherwise to load originn0’s live game. Internet access is required. Changes to the hosted game can affect compatibility. Saves use WebKit local storage. File imports, exports and popup windows have not been tested.
+The app is ad-hoc signed. Apple has not notarized it. If macOS blocks launch, review [Apple’s instructions](https://support.apple.com/en-us/102445). Saves from the earlier hosted version use a separate origin.
 
-Start a game and choose any difficulty. On a card turn click Party Affairs or Government Affairs above the story. Government Affairs unlocks in June 1928 if eligible cards exist. Click a card to play immediately or press Escape to cancel. Random drawing remains available.
+Choose a difficulty and start playing. Party Affairs and Government Affairs appear above the story on card turns. Government Affairs opens from June 1928 when eligible cards exist. Click a row to play or press Escape to cancel. Ordinary draws remain available.
 
-The picker is specific to the Mac app. It checks both normal and easy hand scenes and asks Dendry for eligible choices before displaying and again before playing. Run node test.cjs here for simulated engine tests. Repackage with zip -qr DSD-macOS.zip "Dynamic Social Democracy.app" Launch-DSD.command after edits. Keep the launcher executable.
+## Building and testing
 
-## Launch diagnostics in 1.1.1
+The Build Mac game workflow builds the game from this fork, compiles both CPU architectures, signs, archives, extracts and verifies the app. It opens the extracted bundle via LaunchServices and checks a visible window, game initialization and picker interactions in nine modes. The test uses simulated June conditions to exercise government cards. Release publication depends on the macOS checks passing.
 
-Extract the entire archive. The first Swift start may take a little time. Launch-DSD.command in the same folder opens the app through Terminal and displays live startup messages. Each run replaces ~/Library/Logs/DSD-launch.log. If the launcher itself never runs, no log will be created. The two WebKit hosts can have separate save stores.
+The older DSD-macOS.zip and Launch-DSD.command are legacy files. Use the release linked above.
