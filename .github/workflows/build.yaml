@@ -50,13 +50,15 @@ jobs:
           start = source.index('  const base = ')
           end = source.index('  if (window.dsdPicker)', start)
           source = source[:start] + source[end:]
-          (web/'picker.js').write_text(source)
+          import hashlib
+          asset = 'picker-' + hashlib.sha256(source.encode()).hexdigest()[:12] + '.js'
+          (web/asset).write_text(source)
           page = web/'index.html'
           html = page.read_text()
           assert '</body>' in html
-          page.write_text(html.replace('</body>', '<script src="./picker.js"></script></body>'))
+          page.write_text(html.replace('</body>', f'<script src="./{asset}"></script></body>'))
           PY
-          node --check out/html/picker.js
+          node --check out/html/picker-*.js
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -100,18 +102,25 @@ jobs:
                   Object.assign(e.state.qualities,{month:6,time:6,spd_in_government:1,in_spd_majority:1,chancellor_party:'SPD',agriculture_minister_party:'SPD'})
                   e.setState(JSON.parse(JSON.stringify(e.getExportableState())))
                 })
-                await page.waitForSelector('ul.pinned-cards button[data-deck="govt"]:enabled')
+                await page.waitForSelector('ul.pinned-cards a[data-deck="govt"][aria-disabled="false"]')
                 const layout=await page.evaluate(()=>{
                   const row=document.querySelector('ul.pinned-cards')
                   const box=el=>[el.offsetWidth,el.offsetHeight,el.getBoundingClientRect().top]
-                  return {cabinet:dendryUI.dendryEngine.getCurrentChoices().some(c=>c.id==='cabinet'),
+                  const slots=[...row.querySelectorAll('.cp-slot')]
+                  const labels=slots.map(el=>el.querySelector('.card-caption').textContent)
+                  const ref=row.querySelector('a[card-id]')
+                  if (labels.join('|')!=='Party Actions|Cabinet' || document.querySelectorAll('.cp-deck').length!==2 ||
+                    slots.some(el=>{const link=el.querySelector('a.card')
+                      return link.offsetWidth!==ref.offsetWidth || link.offsetHeight!==ref.offsetHeight || !el.querySelector('img.card-img')?.naturalWidth
+                    })) throw Error('Advisor style or image mismatch '+labels)
+                  return {labels,cabinet:dendryUI.dendryEngine.getCurrentChoices().some(c=>c.id==='cabinet'),
                     advisors:[...row.querySelectorAll('a[card-id]')].map(a=>a.getAttribute('card-id')),
                     hand:box(document.querySelector('ul.hand')),cards:[...row.querySelectorAll('.card')].map(box),
                     pickers:row.querySelectorAll('.cp-deck').length,overflow:document.documentElement.scrollWidth-innerWidth}
                 })
                 console.log('SPD layout',width,JSON.stringify(layout))
                 if(!layout.cabinet || layout.advisors.includes('cabinet') || !layout.advisors.length || layout.pickers!==2 || layout.cards.some(b=>b[2]<layout.hand[2])) throw Error('Advisor layout')
-                await page.click('.cp-slot button[data-deck="govt"]')
+                await page.click('.cp-slot a[data-deck="govt"]')
                 await page.waitForSelector('#cp-sheet[open] .cp-row')
                 await page.close()
               }

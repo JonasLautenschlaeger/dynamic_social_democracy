@@ -9,8 +9,8 @@ function startPicker() {
   const tools = document.getElementById('tools_wrapper');
   const engine = () => window.dendryUI && window.dendryUI.dendryEngine;
   const decks = [
-    {key:'party', id:'main.party', name:'Party Affairs'},
-    {key:'govt', id:'main.govt', name:'Government Affairs'}
+    {key:'party', id:'main.party', name:'Party Actions'},
+    {key:'govt', id:'main.govt', name:'Cabinet'}
   ];
   function elem(tag,cls,text) {
     const n=document.createElement(tag);
@@ -42,12 +42,8 @@ function startPicker() {
     #cp-sheet, #cp-sheet *, #cp-status { box-sizing:border-box; text-indent:0; text-align:left }
     #cp-sheet [hidden], #cp-status, #cp-sheet:not([open]) { display:none !important }
     #content ul.pinned-cards { flex-wrap:wrap }
-    #content .cp-slot { vertical-align:top; cursor:pointer }
-    #content .cp-slot button.card { padding:0; cursor:pointer; position:relative; font:inherit; appearance:none }
-    #content .cp-slot button:disabled { filter:grayscale(1); opacity:.58; cursor:default }
-    #content .cp-slot button:focus-visible { outline:3px solid var(--cp-red); outline-offset:3px }
-    #content .cp-count { position:absolute; bottom:4px; right:4px; color:white; background:#28221fed;
-      font:600 11px/1.3 system-ui,sans-serif; padding:2px 6px; border-radius:8px; pointer-events:none }
+    #content .cp-slot .card-caption { cursor:pointer }
+    #content .cp-slot [aria-disabled="true"] { cursor:default; opacity:.6 }
     #cp-sheet button, #cp-status { cursor:pointer; touch-action:manipulation; margin:0;
       font:inherit; -webkit-tap-highlight-color:transparent; appearance:none; padding:0; border:0 }
     #cp-sheet .cp-top { background:var(--cp-red); color:#fffaf1; }
@@ -339,7 +335,9 @@ function startPicker() {
     }
     const shuffle=strip.querySelector('[card-id="shuffle_leadership_pinned"]')?.closest('li') || null;
     for (const d of decks) {
-      const n=options(e,d).length, b=button('card cp-deck');
+      const n=options(e,d).length, b=elem('a','card cp-deck');
+      b.href='#';
+      b.setAttribute('role','button');
       const slot=elem('li','pinned-card cp-slot');
       const img=elem('img','card-img');
       img.alt='';
@@ -349,9 +347,17 @@ function startPicker() {
       b.setAttribute('aria-label',b.title);
       b.setAttribute('aria-haspopup','dialog');
       b.dataset.deck=d.key;
-      b.disabled=!n;
-      b.append(img,elem('span','cp-count',n?String(n):q.time<6 && d.key==='govt'?'Jun 1928':'0'));
-      b.addEventListener('click',()=>open(d));
+      b.setAttribute('aria-disabled',String(!n));
+      b.append(img);
+      // Keep Dendry’s delegated advisor handler from playing a second card.
+      b.addEventListener('click',event=>{
+        event.preventDefault();
+        event.stopPropagation();
+        if (n) open(d);
+      });
+      b.addEventListener('keydown',event=>{
+        if (event.key===' ') { event.preventDefault(); b.click(); }
+      });
       const caption=elem('span','card-caption',d.name);
       caption.onclick=()=>b.click();
       slot.append(b,caption);
