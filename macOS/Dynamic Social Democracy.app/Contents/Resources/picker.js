@@ -42,8 +42,8 @@ function startPicker() {
     #cp-status { box-sizing:border-box; text-indent:0; text-align:left; display:none!important;
       cursor:pointer; touch-action:manipulation; margin:0; font:inherit; appearance:none; padding:0; border:0 }
     #cp-status svg { flex:none; display:block }
-    #content.cp-hide-cards :is(ul.decks,ul.hand,.deck-description,.hand-description),
-    #content.cp-hide-cards hr:has(+ :is(.deck-description,.hand-description)) { display:none!important }
+    html.cp-hide-cards #content :is(ul.decks,ul.hand,.deck-description,.hand-description),
+    html.cp-hide-cards #content hr:has(+ :is(.deck-description,.hand-description)) { display:none!important }
     #options label.cp-display { display:flex; align-items:center; gap:10px; min-height:44px;
       cursor:pointer; font-weight:600; text-align:left }
     #options .cp-display input { margin:0; flex:none }
@@ -130,7 +130,7 @@ function startPicker() {
     toggle.type='checkbox';
     toggle.id='cp-hide-cards';
     try { toggle.checked=localStorage.getItem(preference)==='1'; } catch {}
-    const apply=()=>content.classList.toggle('cp-hide-cards',toggle.checked);
+    const apply=()=>document.documentElement.classList.toggle('cp-hide-cards',toggle.checked);
     apply();
     toggle.addEventListener('change',()=>{
       apply();
